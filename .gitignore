@@ -1,0 +1,29 @@
+﻿node_modules/
+dist/
+__pycache__/
+*.pyc
+.env
+*.db
+.venv/
+venv/
+
+backend/serviceAccountKey.json
+
+# Local backups and user uploads
+backup-*/
+backup_connection_*/
+backend/uploads/
+
+# Database temporary files
+*.db-wal
+*.db-shm
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# Backup files
+*.backup*
+*.authbackup

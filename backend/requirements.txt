@@ -1,0 +1,9 @@
+﻿fastapi
+uvicorn[standard]
+google-genai
+python-dotenv
+firebase-admin
+python-multipart
+pypdf
+python-docx
+Pillow
