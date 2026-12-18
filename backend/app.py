@@ -1,4 +1,4 @@
-﻿import os, io, uuid, sqlite3, base64, mimetypes, time
+import os, io, uuid, sqlite3, base64, mimetypes, time
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional
@@ -38,24 +38,113 @@ def db():
     con.row_factory = sqlite3.Row
     return con
 
+
 def init_db():
     con = db()
-    con.execute("""CREATE TABLE IF NOT EXISTS chats (
-        id TEXT PRIMARY KEY, title TEXT NOT NULL, created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL, user_id TEXT
-    )""")
-    cols = [r["name"] for r in con.execute("PRAGMA table_info(chats)").fetchall()]
-    if "user_id" not in cols:
-        con.execute("ALTER TABLE chats ADD COLUMN user_id TEXT")
-    con.execute("""CREATE TABLE IF NOT EXISTS messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, chat_id TEXT NOT NULL,
-        role TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT NOT NULL,
-        attachment_url TEXT, attachment_name TEXT, attachment_type TEXT
-    )""")
-    mcols = [r["name"] for r in con.execute("PRAGMA table_info(messages)").fetchall()]
-    for name, typ in [("attachment_url","TEXT"),("attachment_name","TEXT"),("attachment_type","TEXT")]:
-        if name not in mcols: con.execute(f"ALTER TABLE messages ADD COLUMN {name} {typ}")
-    con.commit(); con.close()
+    try:
+        tables = [r["name"] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()]
+
+        if "chats" not in tables:
+            con.execute("""CREATE TABLE chats (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                user_id TEXT
+            )""")
+        else:
+            info = con.execute("PRAGMA table_info(chats)").fetchall()
+            id_col = next((r for r in info if r["name"] == "id"), None)
+            if not id_col or id_col["type"].upper() != "INTEGER" or id_col["pk"] != 1:
+                old_chats = con.execute("SELECT rowid AS _rowid, * FROM chats").fetchall()
+                old_messages = con.execute(
+                    "SELECT rowid AS _rowid, * FROM messages"
+                ).fetchall() if "messages" in tables else []
+                id_map = {}
+                con.execute("DROP TABLE IF EXISTS chats_fixed")
+                con.execute("""CREATE TABLE chats_fixed (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    title TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    user_id TEXT
+                )""")
+                for r in old_chats:
+                    old_id = r["id"]
+                    try:
+                        new_id = int(old_id) if old_id is not None else int(r["_rowid"])
+                    except (ValueError, TypeError):
+                        new_id = int(r["_rowid"])
+                    id_map[str(old_id)] = new_id
+                    id_map[str(r["_rowid"])] = new_id
+                    con.execute(
+                        "INSERT OR REPLACE INTO chats_fixed(id,title,created_at,updated_at,user_id) VALUES(?,?,?,?,?)",
+                        (new_id, r["title"], r["created_at"],
+                         r["updated_at"] if "updated_at" in r.keys() else r["created_at"],
+                         r["user_id"] if "user_id" in r.keys() else None)
+                    )
+                con.execute("DROP TABLE IF EXISTS messages_fixed")
+                con.execute("""CREATE TABLE messages_fixed (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    chat_id INTEGER NOT NULL,
+                    role TEXT NOT NULL,
+                    content TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    attachment_url TEXT,
+                    attachment_name TEXT,
+                    attachment_type TEXT
+                )""")
+                for r in old_messages:
+                    old_chat = str(r["chat_id"])
+                    mapped = id_map.get(old_chat)
+                    if mapped is None:
+                        try: mapped = int(old_chat)
+                        except ValueError: continue
+                    cols = r.keys()
+                    con.execute(
+                        """INSERT INTO messages_fixed
+                        (id,chat_id,role,content,created_at,attachment_url,attachment_name,attachment_type)
+                        VALUES(?,?,?,?,?,?,?,?)""",
+                        (r["id"], mapped, r["role"], r["content"], r["created_at"],
+                         r["attachment_url"] if "attachment_url" in cols else None,
+                         r["attachment_name"] if "attachment_name" in cols else None,
+                         r["attachment_type"] if "attachment_type" in cols else None)
+                    )
+                if "messages" in tables:
+                    con.execute("DROP TABLE messages")
+                con.execute("DROP TABLE chats")
+                con.execute("ALTER TABLE chats_fixed RENAME TO chats")
+                con.execute("ALTER TABLE messages_fixed RENAME TO messages")
+
+        if "messages" not in tables and not con.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='messages'"
+        ).fetchone():
+            con.execute("""CREATE TABLE messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                chat_id INTEGER NOT NULL,
+                role TEXT NOT NULL,
+                content TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                attachment_url TEXT,
+                attachment_name TEXT,
+                attachment_type TEXT
+            )""")
+
+        cols = [r["name"] for r in con.execute("PRAGMA table_info(chats)").fetchall()]
+        if "user_id" not in cols:
+            con.execute("ALTER TABLE chats ADD COLUMN user_id TEXT")
+        if "updated_at" not in cols:
+            con.execute("ALTER TABLE chats ADD COLUMN updated_at TEXT")
+
+        mcols = [r["name"] for r in con.execute("PRAGMA table_info(messages)").fetchall()]
+        for name in ("attachment_url", "attachment_name", "attachment_type"):
+            if name not in mcols:
+                con.execute(f"ALTER TABLE messages ADD COLUMN {name} TEXT")
+        con.commit()
+    finally:
+        con.close()
 init_db()
 
 def current_user(token: HTTPAuthorizationCredentials = Depends(security)):
