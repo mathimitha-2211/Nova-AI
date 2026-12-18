@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, updateProfile, updatePassword } from "firebase/auth";
 import { auth } from "./firebase";
 import "./index.css";
 
-const API = "";
+const API = "https://nova-ai-backend-ns80.onrender.com";
 const url = (p) => p?.startsWith("http") ? p : `${API}${p || ""}`;
 
 export default function App() {
@@ -59,21 +59,21 @@ export default function App() {
   }
 
   const filtered=useMemo(()=>chats.filter(c=>c.title.toLowerCase().includes(search.toLowerCase())),[chats,search]);
-  if(!authReady)return <div className="center">Loading Nova AI…</div>;
-  if(!user)return <div className="authPage"><form className="authCard" onSubmit={login}><div className="logoMark">✦</div><h1>Welcome to Nova AI</h1><p>Your AI workspace</p><input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary">{isSignup?"Create account":"Log in"}</button><button type="button" className="google" onClick={google}>Continue with Google</button>{authError&&<p className="error">{authError}</p>}<p className="switch" onClick={()=>setIsSignup(!isSignup)}>{isSignup?"Already have an account? Log in":"New to Nova AI? Sign up"}</p></form></div>;
+  if(!authReady)return <div className="center">Loading Nova AIâ€¦</div>;
+  if(!user)return <div className="authPage"><form className="authCard" onSubmit={login}><div className="logoMark">âœ¦</div><h1>Welcome to Nova AI</h1><p>Your AI workspace</p><input type="email" placeholder="Email address" value={email} onChange={e=>setEmail(e.target.value)} required/><input type="password" placeholder="Password" value={password} onChange={e=>setPassword(e.target.value)} required/><button className="primary">{isSignup?"Create account":"Log in"}</button><button type="button" className="google" onClick={google}>Continue with Google</button>{authError&&<p className="error">{authError}</p>}<p className="switch" onClick={()=>setIsSignup(!isSignup)}>{isSignup?"Already have an account? Log in":"New to Nova AI? Sign up"}</p></form></div>;
   return <div className="appShell">
-    <aside className="sidebar"><div className="sideTop"><div className="brand"><span className="brandIcon">✦</span> Nova AI</div><button className="newChat" onClick={newChat}>＋ New chat</button><input className="search" placeholder="Search chats" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-      <div className="historyLabel">Your chats</div><div className="chatList">{filtered.map(c=><div className={`chatItem ${active===c.id?"selected":""}`} key={c.id}><button onClick={()=>selectChat(c.id)}>{c.title}</button><div className="chatActions"><button title="Rename" onClick={()=>renameChat(c.id)}>✎</button><button title="Delete" onClick={()=>removeChat(c.id)}>⋯</button></div></div>)}</div>
-      <div className="profileArea"><button className="profile" onClick={()=>setMenu(!menu)}><span className="avatar">{(user.displayName||user.email||"N").slice(0,1).toUpperCase()}</span><span><b>{user.displayName||user.email}</b><small>Free plan</small></span><span className="dots">⋯</span></button>{menu&&<div className="profileMenu">
-        <button onClick={()=>{setProfileName(user.displayName||"");setProfileError("");setProfileMessage("");setProfileOpen(true);setMenu(false);}}>⚙ Profile & account</button>
-        <button onClick={()=>signOut(auth)}>↪ Log out</button>
+    <aside className="sidebar"><div className="sideTop"><div className="brand"><span className="brandIcon">âœ¦</span> Nova AI</div><button className="newChat" onClick={newChat}>ï¼‹ New chat</button><input className="search" placeholder="Search chats" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      <div className="historyLabel">Your chats</div><div className="chatList">{filtered.map(c=><div className={`chatItem ${active===c.id?"selected":""}`} key={c.id}><button onClick={()=>selectChat(c.id)}>{c.title}</button><div className="chatActions"><button title="Rename" onClick={()=>renameChat(c.id)}>âœŽ</button><button title="Delete" onClick={()=>removeChat(c.id)}>â‹¯</button></div></div>)}</div>
+      <div className="profileArea"><button className="profile" onClick={()=>setMenu(!menu)}><span className="avatar">{(user.displayName||user.email||"N").slice(0,1).toUpperCase()}</span><span><b>{user.displayName||user.email}</b><small>Free plan</small></span><span className="dots">â‹¯</span></button>{menu&&<div className="profileMenu">
+        <button onClick={()=>{setProfileName(user.displayName||"");setProfileError("");setProfileMessage("");setProfileOpen(true);setMenu(false);}}>âš™ Profile & account</button>
+        <button onClick={()=>signOut(auth)}>â†ª Log out</button>
       </div>}</div>
     </aside>
     {profileOpen&&<div className="profileOverlay" onClick={()=>setProfileOpen(false)}>
       <div className="profileCard" onClick={e=>e.stopPropagation()}>
         <div className="profileHeader">
           <h2>Profile & Account</h2>
-          <button onClick={()=>setProfileOpen(false)}>×</button>
+          <button onClick={()=>setProfileOpen(false)}>Ã—</button>
         </div>
         <div className="profileIdentity">
           <div className="profileLargeAvatar">
@@ -98,15 +98,16 @@ export default function App() {
         </div>}
         {profileMessage&&<p className="profileSuccess">{profileMessage}</p>}
         {profileError&&<p className="error">{profileError}</p>}
-        <button className="profileLogout" onClick={()=>signOut(auth)}>↪ Log out</button>
+        <button className="profileLogout" onClick={()=>signOut(auth)}>â†ª Log out</button>
       </div>
     </div>}
-    <main className="main"><header className="topbar"><span>Nova AI</span><span className="secure">● Secure session</span></header>
-      <section className="conversation">{messages.length===0?<div className="welcome"><div className="welcomeIcon">✦</div><h1>What can I help with?</h1><p>Ask anything or upload a document or image for analysis.</p><div className="suggestions"><button onClick={()=>setInput("Explain artificial intelligence in simple terms")}>Explain a concept</button><button onClick={()=>fileRef.current?.click()}>Analyze a document</button></div></div>:messages.map(m=><div className={`message ${m.role}`} key={m.id}><div className="messageAvatar">{m.role==="user"?"You":"✦"}</div><div className="messageBody">{m.content&&<div className="messageText">{m.content}</div>}{m.localFile&&<div className="fileChip">📎 {m.localFile.name}</div>}{m.attachment_url&&<div className="attachment">{m.attachment_type?.startsWith("image")||/\.(png|jpg|jpeg|webp)$/i.test(m.attachment_url)?<img src={url(m.attachment_url)} alt="Attachment"/>:<a href={url(m.attachment_url)} target="_blank" rel="noreferrer">Open attachment</a>}</div>}</div></div>)}{busy&&<div className="thinking"><span className="pulse"></span> Nova is thinking…</div>}<div ref={bottomRef}/></section>
+    <main className="main"><header className="topbar"><span>Nova AI</span><span className="secure">â— Secure session</span></header>
+      <section className="conversation">{messages.length===0?<div className="welcome"><div className="welcomeIcon">âœ¦</div><h1>What can I help with?</h1><p>Ask anything or upload a document or image for analysis.</p><div className="suggestions"><button onClick={()=>setInput("Explain artificial intelligence in simple terms")}>Explain a concept</button><button onClick={()=>fileRef.current?.click()}>Analyze a document</button></div></div>:messages.map(m=><div className={`message ${m.role}`} key={m.id}><div className="messageAvatar">{m.role==="user"?"You":"âœ¦"}</div><div className="messageBody">{m.content&&<div className="messageText">{m.content}</div>}{m.localFile&&<div className="fileChip">ðŸ“Ž {m.localFile.name}</div>}{m.attachment_url&&<div className="attachment">{m.attachment_type?.startsWith("image")||/\.(png|jpg|jpeg|webp)$/i.test(m.attachment_url)?<img src={url(m.attachment_url)} alt="Attachment"/>:<a href={url(m.attachment_url)} target="_blank" rel="noreferrer">Open attachment</a>}</div>}</div></div>)}{busy&&<div className="thinking"><span className="pulse"></span> Nova is thinkingâ€¦</div>}<div ref={bottomRef}/></section>
       {error&&<div className="errorBar">{error}</div>}
-      <div className="composerWrap"><div className="composer">{file&&<div className="filePreview">📎 {file.name}<button onClick={()=>setFile(null)}>×</button></div>}<textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder="Message Nova AI…" rows="1"/><div className="composerTools"><div><button title="Attach file" onClick={()=>fileRef.current?.click()}>＋</button><input ref={fileRef} type="file" hidden accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.txt,.md,.csv,.json" onChange={e=>setFile(e.target.files?.[0]||null)}/></div><button className="sendButton" disabled={busy||(!input.trim()&&!file)} onClick={send}>{busy?"…":"↑"}</button></div></div><small className="disclaimer">Nova AI can make mistakes. Check important information.</small></div>
+      <div className="composerWrap"><div className="composer">{file&&<div className="filePreview">ðŸ“Ž {file.name}<button onClick={()=>setFile(null)}>Ã—</button></div>}<textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}}} placeholder="Message Nova AIâ€¦" rows="1"/><div className="composerTools"><div><button title="Attach file" onClick={()=>fileRef.current?.click()}>ï¼‹</button><input ref={fileRef} type="file" hidden accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.docx,.txt,.md,.csv,.json" onChange={e=>setFile(e.target.files?.[0]||null)}/></div><button className="sendButton" disabled={busy||(!input.trim()&&!file)} onClick={send}>{busy?"â€¦":"â†‘"}</button></div></div><small className="disclaimer">Nova AI can make mistakes. Check important information.</small></div>
     </main>
   </div>;
 }
+
 
 
