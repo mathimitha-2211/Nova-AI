@@ -23,7 +23,7 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 DB.parent.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title="Nova AI API")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173","http://127.0.0.1:5173","https://nova-ai-frontend-r3og.onrender.com"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 security = HTTPBearer()
 
@@ -219,5 +219,6 @@ async def send_message(chat_id: str, message: str = Form(""), file: UploadFile =
     con.execute("UPDATE chats SET updated_at=? WHERE id=?",(datetime.now(timezone.utc).isoformat(),chat_id))
     con.commit(); con.close()
     return {"reply":answer,"attachment":attachment}
+
 
 
