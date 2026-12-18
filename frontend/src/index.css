@@ -344,3 +344,102 @@
     margin-left: auto !important;
   }
 }
+
+/* NOVA AI MOBILE DRAWER - VERIFIED FINAL OVERRIDE */
+.mobileMenuButton,
+.mobileSidebarBackdrop {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .mobileMenuButton {
+    display: inline-flex !important;
+    visibility: visible !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 42px !important;
+    font-size: 0 !important;
+    color: #f4efff !important;
+    background: #292530 !important;
+    border: 1px solid #494151 !important;
+    border-radius: 10px !important;
+    position: relative !important;
+    z-index: 1000 !important;
+  }
+
+  .mobileMenuButton::before {
+    content: "\2630";
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .mobileSidebarBackdrop {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1001 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: rgba(0,0,0,.62) !important;
+  }
+
+  .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 1002 !important;
+    width: min(85vw, 320px) !important;
+    min-width: 0 !important;
+    max-width: 320px !important;
+    height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    transform: translateX(-105%) !important;
+    transition: transform .25s ease !important;
+  }
+
+  .sidebar.sidebarOpen {
+    transform: translateX(0) !important;
+  }
+
+  .sidebar .brand,
+  .sidebar .newChat,
+  .sidebar .search,
+  .sidebar .historyLabel,
+  .sidebar .chatItem > button,
+  .sidebar .chatActions,
+  .sidebar .profile,
+  .sidebar .profile span:not(.avatar) {
+    display: flex !important;
+    visibility: visible !important;
+  }
+
+  .sidebar .newChat {
+    width: 100% !important;
+  }
+
+  .sidebar .chatList {
+    display: block !important;
+    flex: 1 1 auto !important;
+    overflow-y: auto !important;
+  }
+
+  .sidebar .chatItem:before {
+    display: none !important;
+    content: none !important;
+  }
+
+  .main {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+}
