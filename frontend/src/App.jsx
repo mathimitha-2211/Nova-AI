@@ -117,7 +117,7 @@ export default function App() {
         <button className="profileLogout" onClick={()=>signOut(auth)}>↪ Log out</button>
       </div>
     </div>}
-    {deleteTarget&&<div onClick={()=>{if(!deleteBusy)setDeleteTarget(null);}} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.72)",backdropFilter:"blur(5px)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+    {deleteTarget&&<div onClick={()=>{if(!deleteBusy)setDeleteTarget(null);}} style={{position:"fixed",inset:0,zIndex:2147483647,background:"rgba(0,0,0,.72)",backdropFilter:"blur(5px)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={e=>e.stopPropagation()} style={{width:"100%",maxWidth:420,background:"#201e27",border:"1px solid #403b4b",borderRadius:20,padding:26,boxShadow:"0 24px 80px rgba(0,0,0,.55)",color:"#f5f3fa"}}>
         <div style={{width:46,height:46,borderRadius:14,background:"rgba(239,68,68,.13)",display:"grid",placeItems:"center",fontSize:23,marginBottom:18}}>🗑</div>
         <h2 id="delete-title" style={{fontSize:21,margin:"0 0 10px",fontWeight:650}}>Delete this chat?</h2>
