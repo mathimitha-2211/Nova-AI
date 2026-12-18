@@ -732,3 +732,42 @@
     visibility: visible !important;
     opacity: 1 !important;
 }
+
+
+/* NOVA FINAL CHAT ACTION BUTTONS */
+.chatActions {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+}
+
+.chatActions > button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 30px !important;
+    height: 32px !important;
+    padding: 5px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    color: #bdb6c9 !important;
+    font-size: 15px !important;
+    opacity: 1 !important;
+}
+
+.chatActions > button:hover {
+    background: #393341 !important;
+    color: #ffffff !important;
+}
+
+.chatActions > button:last-child:hover {
+    color: #ff7777 !important;
+}
+
+.chatContextMenu {
+    display: none !important;
+}
