@@ -636,3 +636,59 @@
 .chatActions .chatDropdown button:last-child {
   color: #ff7777 !important;
 }
+
+
+/* NOVA CHAT OPTIONS - REAL FLOATING MENU */
+.chatList,
+.chatItem,
+.chatActions {
+  overflow: visible !important;
+}
+
+.chatActions {
+  position: relative !important;
+}
+
+.chatContextMenu {
+  position: absolute !important;
+  right: 0 !important;
+  bottom: calc(100% + 9px) !important;
+  top: auto !important;
+  left: auto !important;
+  z-index: 10060 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 158px !important;
+  min-width: 158px !important;
+  padding: 6px !important;
+  gap: 3px !important;
+  background: #24232d !important;
+  border: 1px solid #403b4b !important;
+  border-radius: 12px !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.55) !important;
+}
+
+.chatContextMenu button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 39px !important;
+  padding: 9px 11px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #eeeaf5 !important;
+  font-size: 13px !important;
+  text-align: left !important;
+  cursor: pointer !important;
+}
+
+.chatContextMenu button:hover {
+  background: rgba(255,255,255,.09) !important;
+}
+
+.chatContextMenu button.deleteOption {
+  color: #ff7777 !important;
+}
