@@ -1,4 +1,4 @@
-import os, io, uuid, sqlite3, base64, mimetypes, time
+﻿import os, io, uuid, sqlite3, base64, mimetypes, time
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Optional
@@ -28,7 +28,7 @@ app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
 security = HTTPBearer()
 
 if not firebase_admin._apps:
-    cred_path = BASE / "serviceAccountKey.json"
+    cred_path = Path("/etc/secrets/serviceAccountKey.json") if Path("/etc/secrets/serviceAccountKey.json").exists() else BASE / "serviceAccountKey.json"
     if not cred_path.exists():
         raise RuntimeError("backend/serviceAccountKey.json is missing")
     firebase_admin.initialize_app(credentials.Certificate(str(cred_path)))
@@ -219,4 +219,5 @@ async def send_message(chat_id: str, message: str = Form(""), file: UploadFile =
     con.execute("UPDATE chats SET updated_at=? WHERE id=?",(datetime.now(timezone.utc).isoformat(),chat_id))
     con.commit(); con.close()
     return {"reply":answer,"attachment":attachment}
+
 
