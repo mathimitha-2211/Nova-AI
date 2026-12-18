@@ -443,3 +443,10 @@
     flex: 1 1 100% !important;
   }
 }
+
+/* NOVA MOBILE TAP HIGHLIGHT FIX */
+@media (max-width: 700px), (pointer: coarse) and (hover: none) {
+  button, a, input, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
