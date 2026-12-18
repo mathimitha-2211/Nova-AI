@@ -13,6 +13,7 @@ export default function App() {
   const [input,setInput]=useState(""), [busy,setBusy]=useState(false), [error,setError]=useState("");
   const [file,setFile]=useState(null), [menu,setMenu]=useState(false), [search,setSearch]=useState("");
   const [profileOpen,setProfileOpen]=useState(false), [profileName,setProfileName]=useState("");
+  const [deleteTarget,setDeleteTarget]=useState(null), [deleteBusy,setDeleteBusy]=useState(false);
   const [newPassword,setNewPassword]=useState(""), [confirmPassword,setConfirmPassword]=useState("");
   const [profileMessage,setProfileMessage]=useState(""), [profileError,setProfileError]=useState("");
   const fileRef=useRef(null), bottomRef=useRef(null);
@@ -33,7 +34,21 @@ export default function App() {
     try{const form=new FormData();form.append("message",text);if(selected)form.append("file",selected);const r=await fetch(`${API}/api/chats/${id}/messages`,{method:"POST",headers:await headers(),body:form});const d=await r.json();if(!r.ok)throw Error(d.detail||"Message failed");const mr=await fetch(`${API}/api/chats/${id}/messages`,{headers:await headers()});setMessages(await mr.json());const cr=await fetch(`${API}/api/chats`,{headers:await headers()});setChats(await cr.json());}
     catch(e){setError(e.message||"Message failed.");setMessages(optimistic);}finally{setBusy(false);}
   }
-  async function removeChat(id){if(!confirm("Delete this chat?"))return;await fetch(`${API}/api/chats/${id}`,{method:"DELETE",headers:await headers()});const next=chats.filter(c=>c.id!==id);setChats(next);if(active===id){setActive(null);setMessages([]);if(next.length)selectChat(next[0].id);}}
+  function removeChat(id){const chat=chats.find(c=>c.id===id);if(chat)setDeleteTarget(chat);}
+  async function confirmDeleteChat(){
+    if(!deleteTarget||deleteBusy)return;
+    setDeleteBusy(true);
+    try{
+      const id=deleteTarget.id;
+      const r=await fetch(`${API}/api/chats/${id}`,{method:"DELETE",headers:await headers()});
+      if(!r.ok)throw Error("Delete failed. Please try again.");
+      const next=chats.filter(c=>c.id!==id);
+      setChats(next);
+      setDeleteTarget(null);
+      if(active===id){setActive(null);setMessages([]);if(next.length)await selectChat(next[0].id);}
+    }catch(e){setError(e.message||"Could not delete chat.");}
+    finally{setDeleteBusy(false);}
+  }
   async function renameChat(id){const old=chats.find(c=>c.id===id);const title=prompt("Rename chat",old?.title||"");if(!title?.trim())return;await fetch(`${API}/api/chats/${id}`,{method:"PATCH",headers:{...(await headers()),"Content-Type":"application/json"},body:JSON.stringify({title:title.trim()})});setChats(p=>p.map(c=>c.id===id?{...c,title:title.trim()}:c));}
   async function login(e){e.preventDefault();setAuthError("");try{if(isSignup)await createUserWithEmailAndPassword(auth,email,password);else await signInWithEmailAndPassword(auth,email,password);}catch(e){setAuthError(e.message);}}
   async function google(){setAuthError("");try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){setAuthError(e.message);}}
@@ -99,6 +114,18 @@ export default function App() {
         {profileMessage&&<p className="profileSuccess">{profileMessage}</p>}
         {profileError&&<p className="error">{profileError}</p>}
         <button className="profileLogout" onClick={()=>signOut(auth)}>↪ Log out</button>
+      </div>
+    </div>}
+    {deleteTarget&&<div onClick={()=>{if(!deleteBusy)setDeleteTarget(null);}} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.72)",backdropFilter:"blur(5px)",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div role="dialog" aria-modal="true" aria-labelledby="delete-title" onClick={e=>e.stopPropagation()} style={{width:"100%",maxWidth:420,background:"#201e27",border:"1px solid #403b4b",borderRadius:20,padding:26,boxShadow:"0 24px 80px rgba(0,0,0,.55)",color:"#f5f3fa"}}>
+        <div style={{width:46,height:46,borderRadius:14,background:"rgba(239,68,68,.13)",display:"grid",placeItems:"center",fontSize:23,marginBottom:18}}>🗑</div>
+        <h2 id="delete-title" style={{fontSize:21,margin:"0 0 10px",fontWeight:650}}>Delete this chat?</h2>
+        <p style={{color:"#aaa5b5",fontSize:14,lineHeight:1.6,margin:"0 0 8px"}}><strong style={{color:"#e5e1ec"}}>{deleteTarget.title}</strong> will be permanently deleted.</p>
+        <p style={{color:"#888292",fontSize:13,margin:"0 0 26px"}}>This action cannot be undone.</p>
+        <div style={{display:"flex",justifyContent:"flex-end",gap:10}}>
+          <button onClick={()=>setDeleteTarget(null)} disabled={deleteBusy} style={{padding:"11px 19px",borderRadius:11,border:"1px solid #494453",background:"transparent",color:"#eeeaf5",cursor:"pointer",fontWeight:600}}>Cancel</button>
+          <button onClick={confirmDeleteChat} disabled={deleteBusy} style={{padding:"11px 19px",borderRadius:11,border:0,background:"#dc4545",color:"white",cursor:deleteBusy?"wait":"pointer",fontWeight:600,opacity:deleteBusy?.65:1}}>{deleteBusy?"Deleting...":"Delete chat"}</button>
+        </div>
       </div>
     </div>}
     <main className="main"><header className="topbar"><span>Nova AI</span><span className="secure">● Secure session</span></header>
