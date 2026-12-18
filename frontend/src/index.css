@@ -503,3 +503,69 @@
     -webkit-tap-highlight-color: transparent !important;
   }
 }
+
+/* NOVA PROFESSIONAL CHAT HISTORY POPUP */
+.chatActions {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.chatItem {
+  overflow: visible !important;
+}
+
+.chatList {
+  overflow: visible !important;
+}
+
+.chatActions > div:last-child,
+.chatActions .chatMenu,
+.chatActions .dropdown,
+.chatActions .actionMenu,
+.chatActions .chatDropdown {
+  position: absolute !important;
+  right: 4px !important;
+  bottom: calc(100% + 8px) !important;
+  top: auto !important;
+  left: auto !important;
+  z-index: 10030 !important;
+  width: 145px !important;
+  min-width: 145px !important;
+  padding: 6px !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 12px !important;
+  background: #24232c !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45) !important;
+}
+
+.chatActions .chatMenu button,
+.chatActions .dropdown button,
+.chatActions .actionMenu button,
+.chatActions .chatDropdown button {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  padding: 9px 11px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: #f3f1f7 !important;
+  font-size: 13px !important;
+  text-align: left !important;
+}
+
+.chatActions .chatMenu button:hover,
+.chatActions .dropdown button:hover,
+.chatActions .actionMenu button:hover,
+.chatActions .chatDropdown button:hover {
+  background: rgba(255,255,255,.09) !important;
+}
+
+.chatActions .chatMenu button:last-child,
+.chatActions .dropdown button:last-child,
+.chatActions .actionMenu button:last-child,
+.chatActions .chatDropdown button:last-child {
+  color: #ff7777 !important;
+}
