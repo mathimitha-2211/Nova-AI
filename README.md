@@ -22,4 +22,4 @@ cd frontend
 npm.cmd install
 npm.cmd run dev
 
-Open http://localhost:5173
+Open https://nova-ai-frontend-r3og.onrender.com/
